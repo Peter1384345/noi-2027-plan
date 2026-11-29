@@ -15989,7 +15989,7 @@ struct Edge { int u, v, w; } e[M];
 
 int f[N + N];
 int find(int x) { return f[x] == x ? x : f[x] = find(f[x]); }
-bool cmp(const Edge &a, const Edge &b) { return a.w &gt; b.w; }   // 最大瓶颈路：从大到小
+bool cmp(const Edge &amp;a, const Edge &amp;b) { return a.w &gt; b.w; }   // 最大瓶颈路：从大到小
 
 void add(int u, int v) { to[++ec] = v; nxt[ec] = head[u]; head[u] = ec; }
 
