@@ -16064,7 +16064,7 @@ long long pow_sum(long long n, int k) { // Σ_{i=1}^{n} i^k，n 可到 1e18
 <tr><td><code>n ≤ 2000</code>，<code>p</code> 任意（含合数）</td><td>杨辉三角递推，不碰逆元</td><td>O(n<sup>2</sup>) 时间与空间</td></tr>
 </tbody></table>
 
-<p><b>路一</b>：<code>p</code> 素数与 <code>n &lt; p</code> 合起来保证「<code>1..n</code> 里没有 <code>p</code> 的倍数」，于是每个 <code>i!</code> 都与 <code>p</code> 互素、可求逆。<code>C(n,m) = fac[n]·ifac[m]·ifac[n−m]</code>，一次询问三次乘法。这是 29.3 里那两行代码的全部内容，也是 95% 的题实际需要的。</p>
+<p><b>路一</b>：<code>p</code> 素数与 <code>n &lt; p</code> 合起来保证「<code>1..n</code> 里没有 <code>p</code> 的倍数」，于是每个 <code>i!</code> 都与 <code>p</code> 互素、可求逆。<code>C(n,m) = fac[n]·ifac[m]·ifac[n−m]</code>，一次询问三次乘法。这是 29.3 里那两行代码的全部内容，也是绝大多数题实际需要的。</p>
 
 <p><b>路二（Lucas）为什么成立</b>：在模素数 <code>p</code> 下，二项式系数满足 <code>(1+x)<sup>p</sup> ≡ 1 + x<sup>p</sup></code>——中间那些 <code>C(p,i)</code>（<code>0 &lt; i &lt; p</code>）都含因子 <code>p</code>，全部为 0。把 <code>n</code> 写成 <code>p</code> 进制 <code>n = Σ n<sub>i</sub>p<sup>i</sup></code>，就有 <code>(1+x)<sup>n</sup> = ∏<sub>i</sub>((1+x)<sup>p<sup>i</sup></sup>)<sup>n<sub>i</sub></sup> ≡ ∏<sub>i</sub>(1 + x<sup>p<sup>i</sup></sup>)<sup>n<sub>i</sub></sup></code>。右边每个因子只贡献 <code>p<sup>i</sup></code> 的整数倍次幂，所以 <code>x<sup>m</sup></code> 的系数只能由各因子各取一项相乘得到：<code>C(n,m) ≡ ∏<sub>i</sub> C(n<sub>i</sub>, m<sub>i</sub>)</code>。判定条件随之而来——<b>只要有一位 <code>m<sub>i</sub> &gt; n<sub>i</sub></code>，答案就是 0</b>。</p>
 
@@ -16190,7 +16190,7 @@ ll exLucas(ll n, ll m, ll p) {                // CRT 合并各素幂
 <tr><td>只关心每组多大</td><td>元素<b>不带</b>编号</td><td>整数拆分 <code>p(n)</code></td><td><code>∏<sub>k≥1</sub>1/(1−x<sup>k</sup>)</code>（OGF）</td></tr>
 </tbody></table>
 
-<p>最后一行是最常见的错位：把「5 分成 3+2」与「5 个人分成 3 人组 + 2 人组」当成同一个问题，前者 7 种、后者 10 种（<code>S(5,2)=15</code> 是有序两块，除以 <code>2!</code> 得 10 才对——这里只是说明差异，<code>B(5)=52</code> 才是「任意块数」的答案）。</p>
+<p>最后一行是最常见的错位：把「5 分成 3+2」与「5 个人分成 3 人组 + 2 人组」当成同一个问题——前者只有 1 种（整数拆分只看大小），后者是 <code>C(5,2)=10</code> 种（挑哪 2 个人进小堆）；而「5 个人分成两个非空组」的总数是 <code>S(5,2)=15</code>，多出来的 5 种是 1+4 的分法，再乘 <code>2!</code> 才是「两组有编号」的 30 种。三个量互不相同，<code>B(5)=52</code> 则是「任意块数」的答案。</p>
 
 <p><b>为什么是 EGF 而不是 OGF</b>：普通生成函数的乘法是「序列拼接」——<code>A(x)·B(x)</code> 的 <code>x<sup>n</sup></code> 系数是 <code>Σ a<sub>i</sub>b<sub>n−i</sub></code>，把长度切成前后两段；而「分堆」时两堆之间的元素是<b>交错</b>的，切法不是「前 <code>k</code> 个 / 后 <code>n−k</code> 个」，而是「从 <code>n</code> 个里挑 <code>k</code> 个给第一堆」。指数生成函数（EGF）定义 <code>A(x) = Σ a<sub>n</sub>x<sup>n</sup>/n!</code>，它的乘法恰好给出二项式卷积 <code>(A·B)<sub>n</sub> = Σ<sub>k</sub>C(n,k)a<sub>k</sub>b<sub>n−k</sub></code>——「先挑元素、再分别装进两堆」正好就是分堆的动作。<b>所以：有序拼接用 OGF，无序装配用 EGF</b>，这是全节唯一需要记住的判断依据。</p>
 
