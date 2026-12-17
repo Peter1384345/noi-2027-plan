@@ -1,5 +1,5 @@
 /* ==========================================================================
-   模板库：56 个竞赛模板，标注大纲等级、复杂度与易错点
+   模板库：66 个竞赛模板，标注大纲等级、复杂度与易错点
    ========================================================================== */
 
 window.TEMPLATES = [
@@ -83,6 +83,21 @@ if not errorlevel 1 goto loop
 echo WA!
 pause`,
     note: "考场以外的第二生命。写完任何一题，先对拍 1000 组再提交。" },
+
+  { n: "万能头文件与主函数", c: "基础", lv: 3, cx: "O(1)",
+    code: `#include <bits/stdc++.h>
+using namespace std;
+typedef long long ll;
+const int MAXN = 2e5 + 5;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    // 代码写这里
+    return 0;
+}`,
+    note: "考场上先敲这一段，再想算法。sync_with_stdio(false) 之后不要再混用 scanf/printf；MAXN 按题目上界开，别拍脑袋写 1005。" },
 
   /* ---------------- 数据结构 ---------------- */
   { n: "并查集", c: "数据结构", lv: 6, cx: "近 O(1)",
@@ -273,6 +288,64 @@ int kth(int p, int q, int l, int r, int k) {   // 区间 (p,q] 第 k 小
     return kth(rs[p], rs[q], m+1, r, k - c);
 }`,
     note: "空间复杂度 O(n log n)，N*40 是保守估计。建树时先建空树 rt[0]。" },
+
+  { n: "分块（区间加）", c: "数据结构", lv: 8, cx: "O(n√n)",
+    code: `int n, B;                                   // B 取 sqrt(n)
+int a[MAXN], bl[MAXN], L[MAXN], R[MAXN], tag[MAXN];
+
+void build() {
+    B = sqrt(n);
+    for (int i = 1; i <= n; i++) bl[i] = (i - 1) / B + 1;
+    for (int b = 1; b <= bl[n]; b++) {
+        L[b] = (b - 1) * B + 1;
+        R[b] = min(n, b * B);
+    }
+}
+
+void add(int l, int r, int v) {
+    if (bl[l] == bl[r]) {
+        for (int i = l; i <= r; i++) a[i] += v;
+        return;
+    }
+    for (int i = l; i <= R[bl[l]]; i++) a[i] += v;
+    for (int i = L[bl[r]]; i <= r; i++) a[i] += v;
+    for (int b = bl[l] + 1; b <= bl[r] - 1; b++) tag[b] += v;
+}`,
+    note: "左右两个残块必须暴力改，中间整块只打 tag——漏改残块是分块最常见的错。块大小取 √n 时复杂度最平衡。" },
+
+  { n: "莫队（区间询问）", c: "数据结构", lv: 8, cx: "O((n+q)√n)",
+    code: `int B;                                      // 块大小，常取 n / sqrt(q)
+struct Q { int l, r, id; };
+bool operator<(const Q& x, const Q& y) {
+    int bx = x.l / B, by = y.l / B;
+    if (bx != by) return bx < by;
+    return (bx & 1) ? x.r > y.r : x.r < y.r; // 奇偶排序，减少指针移动
+}
+
+int curL = 1, curR = 0, ans;
+void add(int p) { /* 把 a[p] 计入答案 */ }
+void del(int p) { /* 把 a[p] 从答案移除 */ }
+
+// 每个询问（已排序）：
+// while (curL > q.l) add(--curL);
+// while (curR < q.r) add(++curR);
+// while (curL < q.l) del(curL++);
+// while (curR > q.r) del(curR--);`,
+    note: "四个 while 的顺序不能乱，且先扩后缩，否则会「删掉还没加进来的元素」。带修改的莫队要再加一维时间戳。" },
+
+  { n: "树上差分", c: "数据结构", lv: 7, cx: "O((n+m) log n)",
+    code: `int diff[MAXN];                             // 点差分
+
+// 路径 u→v 上所有点 +1：l = LCA(u,v)，p = fa[l]
+void pathAdd(int u, int v, int l, int p) {
+    diff[u]++; diff[v]++;
+    diff[l]--; diff[p]--;
+}
+
+// 所有路径加完后，按「叶子 → 根」的顺序自底向上累加：
+// for (int u : leafToRoot) { sum[u] = diff[u]; }
+// for (int u : leafToRoot) { sum[fa[u]] += sum[u]; }`,
+    note: "点差分减 l 和 fa[l]；边差分只减 l 两次（边权记到儿子点上）。累加必须按 DFS 逆序，顺序错了结果全废。" },
 
   /* ---------------- 图论 ---------------- */
   { n: "链式前向星", c: "图论", lv: 6, cx: "O(n+m)",
@@ -467,6 +540,100 @@ for (int i = 1; i <= n; i++) {
     ans[i] = (bel[2*i] < bel[2*i+1]);   // 取 SCC 编号较小者
 }`,
     note: "建图是难点：把「或」转成「蕴含」。SCC 编号顺序决定取值方向，Tarjan 下取较小者。" },
+
+  { n: "BFS 广度优先搜索", c: "图论", lv: 5, cx: "O(n+m)",
+    code: `vector<int> g[MAXN];
+int dist[MAXN];
+queue<int> q;
+
+void bfs(int s) {
+    memset(dist, -1, sizeof dist);
+    dist[s] = 0; q.push(s);
+    while (!q.empty()) {
+        int u = q.front(); q.pop();
+        for (int v : g[u]) if (dist[v] == -1) {
+            dist[v] = dist[u] + 1;
+            q.push(v);
+        }
+    }
+}`,
+    note: "入队时就标记距离，不要等出队才标——晚标会让同一点反复入队。无权图最短路只能用 BFS，DFS 求出来不是最短。" },
+
+  { n: "DFS 深度优先搜索", c: "图论", lv: 5, cx: "O(n+m)",
+    code: `vector<int> g[MAXN];
+bool vis[MAXN];
+
+void dfs(int u) {
+    vis[u] = true;
+    for (int v : g[u]) if (!vis[v]) dfs(v);
+}`,
+    note: "递归深度可达 n（10⁵ 链），会爆栈；必要时改手写栈。无向图记得双向建边，且遍历外层要 for 一遍未访问点。" },
+
+  { n: "Floyd-Warshall", c: "图论", lv: 6, cx: "O(n³)",
+    code: `long long d[N][N];                          // 初始 INF，d[i][i] = 0
+
+for (int k = 1; k <= n; k++)
+    for (int i = 1; i <= n; i++)
+        for (int j = 1; j <= n; j++)
+            d[i][j] = min(d[i][j], d[i][k] + d[k][j]);`,
+    note: "k 必须放在最外层，写成 i-j-k 就错了。INF 别用 INT_MAX 直接相加（会溢出成负数），用 0x3f3f3f3f 或 1e18。" },
+
+  { n: "Prim 最小生成树", c: "图论", lv: 6, cx: "O((n+m) log n)",
+    code: `vector<pair<int,int>> g[MAXN];              // {to, w}
+bool used[MAXN];
+
+long long prim(int s, int n) {
+    priority_queue<pair<int,int>, vector<pair<int,int>>, greater<>> pq;
+    pq.push({0, s});
+    long long sum = 0; int cnt = 0;
+    while (!pq.empty()) {
+        auto [w, u] = pq.top(); pq.pop();
+        if (used[u]) continue;
+        used[u] = true; sum += w; cnt++;
+        for (auto [v, c] : g[u]) if (!used[v]) pq.push({c, v});
+    }
+    return cnt == n ? sum : -1;                // -1 表示不连通
+}`,
+    note: "堆里存的是「到已选集合的最短边」，不是「到起点的距离」——这点与 Dijkstra 只差一个 dist 数组，别抄错。" },
+
+  { n: "差分约束", c: "图论", lv: 7, cx: "O(nm)",
+    code: `vector<pair<int,int>> g[MAXN];              // x_v - x_u <= w  =>  边 u -> v，权 w
+int dist[MAXN], cnt[MAXN];
+bool inq[MAXN];
+queue<int> q;
+
+bool feasible(int n) {                          // false 表示有负环（约束矛盾）
+    memset(dist, 0x3f, sizeof dist);
+    for (int i = 1; i <= n; i++) { dist[i] = 0; q.push(i); inq[i] = true; }
+    while (!q.empty()) {
+        int u = q.front(); q.pop(); inq[u] = false;
+        for (auto [v, w] : g[u]) if (dist[v] > dist[u] + w) {
+            dist[v] = dist[u] + w;
+            if (++cnt[v] > n) return false;
+            if (!inq[v]) { q.push(v); inq[v] = true; }
+        }
+    }
+    return true;
+}`,
+    note: "不等式方向决定建边方向：x_v - x_u ≤ w 连 u→v。求最大值跑最短路、求最小值跑最长路；全部点入队等价于建超级源点。" },
+
+  { n: "二分图染色", c: "图论", lv: 6, cx: "O(n+m)",
+    code: `vector<int> g[MAXN];
+int col[MAXN];                              // 0 未染色，1 / 2 两种颜色
+
+bool paint(int s) {
+    queue<int> q;
+    q.push(s); col[s] = 1;
+    while (!q.empty()) {
+        int u = q.front(); q.pop();
+        for (int v : g[u]) {
+            if (!col[v]) { col[v] = 3 - col[u]; q.push(v); }
+            else if (col[v] == col[u]) return false;   // 奇环
+        }
+    }
+    return true;
+}`,
+    note: "二分图 ⇔ 无奇环。图可能不连通，要对每个未染色点都跑一次，只跑 1 号点会漏判。" },
 
   /* ---------------- 动态规划 ---------------- */
   { n: "01 背包（一维）", c: "DP", lv: 5, cx: "O(nV)",

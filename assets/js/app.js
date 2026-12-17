@@ -110,7 +110,7 @@
               <div>
                 <h5>学习路径</h5>
                 <a href="${this.href("plan")}">56 周计划</a>
-                <a href="${this.href("kb")}">知识库（73 篇）</a>
+                <a href="${this.href("kb")}">知识库（68 篇）</a>
                 <a href="${this.href("repo")}">资料仓库（1133 个文件）</a>
                 <a href="${this.href("papers")}">真题库</a>
                 <a href="${this.href("syllabus")}">大纲全解</a>

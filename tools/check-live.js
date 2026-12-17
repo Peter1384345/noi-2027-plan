@@ -54,7 +54,7 @@ function loadLocal(rel) {
     (syl.SYLLABUS.points || []).length + ' 条');
 
   const tpl = loadLocal('assets/js/data/templates.js');
-  ok((tpl.TEMPLATES || []).length === 56, '56 个模板', (tpl.TEMPLATES || []).length + ' 个');
+  ok((tpl.TEMPLATES || []).length === 66, '66 个模板', (tpl.TEMPLATES || []).length + ' 个');
 
   const kb = loadLocal('assets/data/kb/catalog.js');
   ok((kb.KB_CATALOG || []).length >= 60, '知识库条目',
