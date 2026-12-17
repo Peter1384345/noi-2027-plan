@@ -11,7 +11,7 @@
 
 ## 页面结构
 
-**统一入口**：`app.html` —— 单页应用外壳。13 个板块都在同一个页面内切换（`#/计划`、`#/知识库`…），不整页跳转；视图内容按需从同仓库的静态文件装配。`index.html` 只做一次重定向到 `app.html`。
+**统一入口**：`app.html` —— 单页应用外壳。14 个板块都在同一个页面内切换（`#/计划`、`#/知识库`…），不整页跳转；视图内容按需从同仓库的静态文件装配。`index.html` 只做一次重定向到 `app.html`。
 
 每个板块同时保留独立页面，便于深链接与书签直接访问：
 
@@ -20,7 +20,7 @@
 | `app.html` | 工作台外壳：13 个视图的 hash 路由、按需加载、全局搜索、进度与主题 |
 | `views/overview.html` | 总览：三条硬结论、六阶段路线、知识分布、起点与终点 |
 | `plan.html` | 56 周逐周任务表，可按阶段筛选、勾选打卡（localStorage） |
-| `kb.html` | 站内知识库：73 篇正文 30.4 万字，全文检索、代码高亮、标记已读 |
+| `kb.html` | 站内知识库：61 篇正文 23.2 万字，全文检索、代码高亮、标记已读 |
 | `papers.html` | 真题库：2022/2023 在线作答判分，2025 全文 |
 | `syllabus.html` | NOI 大纲 2025 修订版 10 个难度级全量条目 + 2025 年变化 |
 | `books.html` | CCF 官方出版物 6 类、经典教材 13 本、在线平台 12 个 |
@@ -55,7 +55,7 @@
 - 数据层分离在 `assets/js/data/`：`weeks.js`、`syllabus.js`、`books.js`、`templates.js`、`contests.js`
 - 进度持久化用 `localStorage`（键 `noi2027.progress.v1`），主题偏好同样本地保存
 - 支持全站搜索（按 `/` 唤起）、深浅色切换、打印样式
-- 资料仓库由 `../build/scan_assets.py`、`scan_github.py`、`ingest_files.py` 生成：文件实体在 `files/`，清单在 `assets/data/files/manifest.js`
+- 资料仓库由 `../build/scan_assets.py`、`scan_github.py`、`ingest_files.py` 生成：文件实体在 `files/`，清单在 `assets/data/files/manifest.js`。**注意：生成脚本不在本仓库内**，日常只需保证 `manifest.js` 的 `count` / `bytes` 与 `files/` 实数一致（只增不改）。
 - 在线预览依赖 `vendor/` 内四个开源项目（MIT / Apache-2.0 / BSD），全部本地 vendor 化、运行时不联网；PDF 交给浏览器原生阅读器：
 
   | 插件 | 版本 | 用途 |
@@ -91,7 +91,7 @@
     │   ├── app.js         # 导航注入、全局搜索、进度持久化、主题
     │   ├── shell.js       # 单页路由、视图装配、监听器隔离
     │   └── data/*.js
-    ├── data/kb/*.js       # 站内正文（73 篇 / 30.4 万字）与真题数据
+    ├── data/kb/*.js       # 站内正文（61 篇 / 23.2 万字）与真题数据
     └── data/files/manifest.js   # 资料仓库清单（1,133 个文件）
 ```
 
